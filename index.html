@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Gym-Day Adapter adapts your Hevy routine to the time, equipment, location and energy you have today.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/logo.svg?v=training-bars" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/logo-192.png?v=training-bars">
+<meta property="og:title" content="Gym-Day Adapter">
+<meta property="og:description" content="Your Hevy routine, adapted for today.">
+<meta property="og:image" content="https://gym-day-adapter.vercel.app/logo-512.png?v=training-bars">
+<title>Gym-Day Adapter</title>
+<style>
+:root{
+  --bg:#000000;--surface:#000000;--surface2:#1c1c1e;--surface3:#2c2c2e;--line:#2a2a2c;
+  --text:#ffffff;--muted:#a7a7ad;--muted2:#8e8e93;--blue:#0a84ff;--blue-dark:#0071e3;--navy:#062a4d;
+  --green:#2fbf71;--gold:#f5b83d;--red:#ff6b6b;--radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:inherit}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+.skip{position:absolute;left:16px;top:-80px;background:var(--blue);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;z-index:50}
+.skip:focus{top:16px}
+.shell{width:min(1060px,100%);margin:0 auto;padding:0 18px 64px}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0 12px;background:#000}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.03em;font-size:1.65rem;line-height:1.05}
+.mark{width:42px;height:42px;border-radius:12px;display:block}
+.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:0;font-size:.92rem;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem;font-weight:600}
+.pill strong{color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:26px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--blue);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.76rem}
+h1{font-size:clamp(2.35rem,5vw,3.6rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:10px 0 14px}
+h1 em{font-style:normal;color:var(--blue)}
+.lede{color:var(--muted);font-size:1.06rem;max-width:600px;margin:0}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{scroll-margin-bottom:104px;border:1px solid transparent;border-radius:10px;min-height:48px;padding:0 18px;font-size:.95rem;line-height:1;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;transition:background .15s ease,border-color .15s ease}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-secondary{background:#242426;border-color:#303034;color:var(--text)}
+.btn-secondary:hover{background:var(--surface3)}
+.btn-ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.demo-note{margin-top:16px;color:var(--muted2);font-size:.92rem}
+.demo-note strong{color:var(--muted)}
+.preview{background:var(--surface2);border:0;border-radius:18px;padding:20px}
+.preview-head{display:flex;justify-content:space-between;gap:14px;align-items:start;margin-bottom:8px}
+.preview h2{margin:0;font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.preview p{color:var(--muted);margin:3px 0 0;font-size:.92rem}
+.badge{display:inline-flex;align-items:center;min-height:28px;white-space:nowrap;background:rgba(30,123,255,.14);color:#6db1ff;padding:0 10px;border-radius:7px;font-size:.76rem;line-height:1;font-weight:700}
+.mini-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:.95rem}
+.mini-row span:first-child{color:var(--muted2);text-decoration:line-through}
+.mini-row b{font-weight:700;color:var(--blue)}
+.arrow{color:var(--muted2);font-weight:700}
+.section{margin-top:0;background:#000;border-bottom:8px solid #17171a;padding:30px 0}
+.section-head{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:18px}
+.step{color:var(--blue);font-weight:700;font-size:.74rem;letter-spacing:.09em;text-transform:uppercase}
+.section h2{margin:4px 0 0;font-size:1.75rem;font-weight:800;letter-spacing:-.03em}
+.section-head p{color:var(--muted);margin:5px 0 0;max-width:620px;font-size:.95rem}
+.grid{display:grid;gap:12px}
+.routines{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--surface2);border:1px solid transparent;border-radius:18px;padding:18px;text-align:left;color:var(--text);width:100%}
+button.card:hover{background:var(--surface3)}
+.card[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.card h3{margin:0 0 4px;font-size:1.08rem;font-weight:800;letter-spacing:-.01em}
+.card p{color:var(--muted);margin:0;font-size:.92rem}
+.card .ex-list{color:var(--muted);font-size:.88rem;margin-top:10px;line-height:1.5}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:.76rem;font-weight:600;color:var(--muted);background:var(--surface);border-radius:999px;padding:4px 9px}
+.card .start{display:grid;place-items:center;min-height:42px;margin-top:14px;text-align:center;background:var(--blue);color:#fff;font-weight:700;line-height:1;border-radius:9px;padding:0 14px;font-size:.92rem}
+.card[aria-pressed="false"] .start{background:var(--surface3);color:var(--text)}
+.context-grid{grid-template-columns:1fr 1fr}
+.field{background:var(--surface2);border:0;border-radius:16px;padding:15px 16px 16px}
+.field legend{float:left;width:100%;font-size:1rem;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin:0;padding:0}
+.field p{clear:both;color:var(--muted);margin:0;padding-top:3px;margin-bottom:11px;font-size:.88rem;line-height:1.35}
+fieldset{margin:0;min-width:0}
+.choices{display:grid;gap:7px}
+#timeChoices{grid-template-columns:repeat(5,minmax(0,1fr))}
+#energyChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+#locationChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+#equipmentChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+.choice{position:relative;display:block;min-width:0}
+.choice input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choice span{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:0 6px;white-space:nowrap;border:1px solid transparent;border-radius:10px;background:var(--surface3);color:#f2f2f7;font-weight:650;font-size:.92rem;line-height:1.15;text-align:center;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.choice input:checked+span{background:var(--blue);border-color:#409cff;color:#fff}
+.choice input:hover+span{background:#343437}
+.choice input:checked:hover+span{background:var(--blue)}
+.choice input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.choice.danger input:checked+span{background:rgba(255,107,107,.16);border-color:rgba(255,107,107,.55);color:#ffb3b3}
+.summary-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;color:var(--muted);font-size:.95rem;line-height:1.35}
+.summary-bar strong{color:var(--text)}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin-bottom:20px}
+.stat{display:flex;flex-direction:column-reverse;gap:4px}
+.stat b{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;color:#fff}
+.stat span{color:var(--muted);font-size:.95rem}
+.diff-list{display:grid;gap:10px}
+.diff{display:grid;grid-template-columns:104px 1fr auto;gap:14px;align-items:start;background:var(--surface2);border-radius:16px;padding:16px}
+.status{display:inline-flex;align-items:center;justify-content:center;min-height:28px;font-size:.72rem;line-height:1;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:7px;padding:0 9px;text-align:center}
+.status.keep{color:var(--green);background:rgba(47,191,113,.13)}
+.status.replace{color:#6db1ff;background:rgba(30,123,255,.14)}
+.status.remove{color:var(--red);background:rgba(255,107,107,.12)}
+.status.reduce{color:var(--gold);background:rgba(245,184,61,.13)}
+.diff h3{margin:0;font-size:1.02rem;font-weight:800;color:var(--blue)}
+.diff .before{color:var(--muted2);text-decoration:line-through;font-size:.92rem}
+.diff .reason{color:var(--muted);margin:4px 0 0;font-size:.92rem;line-height:1.4}
+.diff .sets{color:var(--text);font-weight:700;white-space:nowrap;text-align:right}
+.diff .sets span{display:block;margin-top:4px;color:var(--muted);font-weight:500;font-size:.86rem;line-height:1.35}
+.swap{grid-column:2/4;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.swap label{color:var(--muted);font-weight:600;font-size:.9rem}
+select,input[type="text"]{background:#000;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 13px;min-height:46px;line-height:1.2}
+select{max-width:100%}
+.save-box{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;margin-top:18px;background:var(--surface2);border-radius:18px;padding:18px}
+.save-box label{font-weight:800;display:block;margin-bottom:7px}
+.save-box input{width:100%}
+.save-box p{color:var(--muted);margin:7px 0 0;font-size:.92rem}
+.success{margin-top:14px;border:1px solid rgba(47,191,113,.4);background:rgba(47,191,113,.1);border-radius:12px;padding:16px}
+.success h3{margin:0 0 5px;color:var(--green)}
+.success p{color:var(--muted);margin:0}
+footer{color:var(--muted2);text-align:center;padding:30px 0 0;font-size:.88rem}
+.bottom-nav{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;padding:26px 0 20px}
+  .routines,.context-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .section-head{display:block}
+  .section-head .btn{margin-top:12px}
+  .diff{grid-template-columns:1fr auto}
+  .status{grid-column:1/3;justify-self:start}
+  .swap{grid-column:1/3}
+  .save-box{grid-template-columns:1fr}
+  .save-box .btn{width:100%}
+}
+@media(max-width:640px){
+  .shell{padding-inline:14px;padding-bottom:104px}
+  .pill{display:none}
+  .hero-actions .btn{flex:1}
+  .mini-row{grid-template-columns:1fr;gap:2px}
+  .arrow{transform:rotate(90deg);justify-self:start}
+  .diff{padding:14px}
+  .diff .sets{white-space:normal}
+  .bottom-nav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#141416;border-top:1px solid #232326;padding:8px 18px calc(8px + env(safe-area-inset-bottom))}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;text-decoration:none;font-size:.78rem;font-weight:600;padding:6px 0;border-radius:999px;justify-self:center;width:min(112px,100%)}
+  .bottom-nav a svg{width:27px;height:27px;stroke-width:1.8}
+  .bottom-nav a.active{color:var(--blue);background:var(--navy)}
+}
+
+@media(max-width:640px){
+  .topbar{padding:12px 0 10px}
+  .brand{font-size:1.42rem;gap:9px}.mark{width:38px;height:38px;border-radius:10px}
+  .brand small{font-size:.84rem;margin-top:2px}
+  .hero{padding-top:22px}
+  .hero-actions{gap:8px;margin-top:20px}
+  .hero-actions .btn{flex:1 1 0;min-width:0;padding-inline:10px}
+  .section{padding:24px 0}
+  .section-head{margin-bottom:14px}
+  .section h2{font-size:1.55rem;line-height:1.12}
+  .section-head p{font-size:.92rem;line-height:1.4}
+  .context-grid{gap:10px}
+  .field{padding:13px 14px 14px}
+  .field p{margin-bottom:9px}
+  .choices{gap:6px}
+  .choice span{min-height:40px;padding-inline:3px;font-size:.88rem}
+  #timeChoices .choice span{font-size:.84rem}
+  #locationChoices .choice span{font-size:.82rem}
+  #equipmentChoices .choice span{font-size:.8rem}
+  .step-actions,.summary-bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px}
+  .step-actions>span,.summary-bar>span{grid-row:1;grid-column:1/-1;line-height:1.35}
+  .step-actions .btn,.summary-bar .btn{grid-row:2;min-height:50px}
+  .step-actions .btn-primary{grid-column:1/-1;width:100%}
+  .summary-bar .btn-secondary{grid-column:1}
+  .summary-bar .btn-primary{grid-column:2;width:100%}
+  .bottom-nav{padding:6px 14px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav a{gap:3px;min-height:56px;padding:5px 0 4px;border-radius:14px;font-size:.76rem;line-height:1.1;width:min(104px,100%)}
+  .bottom-nav a svg{width:25px;height:25px}
+  .shell{padding-bottom:112px}
+  .stats{grid-template-columns:1.5fr .62fr .88fr .88fr;gap:8px;padding:14px 0;margin-bottom:14px}
+  .stat{gap:2px}.stat b{font-size:1.02rem;white-space:nowrap}.stat span{font-size:.78rem;line-height:1.2}
+  .diff{gap:10px 12px}.diff .sets{max-width:118px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+.connect-box{background:var(--surface2);border-radius:18px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.connect-box h3{margin:0 0 5px;font-size:1.2rem}.connect-box p{color:var(--muted);margin:0}
+.account{display:flex;align-items:center;gap:12px}.account img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--surface3)}
+.alert{border-radius:14px;padding:15px 16px;margin:0 0 16px;background:rgba(245,184,61,.12);color:#ffd27a;border:1px solid rgba(245,184,61,.35)}
+.alert.error{background:rgba(255,107,107,.12);color:#ffaaaa;border-color:rgba(255,107,107,.35)}
+.alert.success{background:rgba(47,191,113,.12);color:#8ee6b5;border-color:rgba(47,191,113,.35)}
+.mode-switch{display:inline-flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px;margin-top:14px}
+.mode-switch button{border:0;background:transparent;color:var(--muted);font-weight:700;line-height:1;border-radius:9px;padding:0 16px;min-height:42px}
+.mode-switch button[aria-pressed="true"]{background:var(--blue);color:#fff}
+dialog{background:#1c1c1e;color:#fff;border:0;border-radius:20px;padding:24px;width:min(520px,calc(100% - 28px));box-shadow:0 24px 80px rgba(0,0,0,.65)}
+dialog::backdrop{background:rgba(0,0,0,.72)}dialog h2{margin:0 0 8px}dialog p{color:var(--muted)}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+@media(max-width:640px){.connect-box{grid-template-columns:1fr}.connect-box .btn{width:100%}.dialog-actions .btn{flex:1}}
+
+.top-nav{display:flex;gap:4px;background:#141416;border:1px solid #232326;border-radius:12px;padding:4px}
+.top-nav a{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);text-decoration:none;font-weight:700;line-height:1;padding:0 15px;border-radius:9px}
+.top-nav a.active{background:var(--navy);color:var(--blue)}
+.screen{animation:screen-in .18s ease-out}
+@keyframes screen-in{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.screen-head{padding:24px 0 8px}.screen-head h1{font-size:clamp(2rem,4vw,3rem);margin:0}.screen-head p{color:var(--muted);margin:6px 0 0}
+.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin:18px 0}
+.panel{background:var(--surface2);border-radius:18px;padding:20px}.panel h2,.panel h3{margin:0 0 6px;letter-spacing:-.02em}.panel p{color:var(--muted);margin:0}
+.panel-head{display:flex;justify-content:space-between;gap:14px;align-items:start;margin-bottom:14px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick{border:0;background:var(--surface2);color:#fff;border-radius:16px;padding:16px;text-align:left;min-height:104px}
+.quick:hover{background:var(--surface3)}.quick b{display:block;font-size:1.02rem;margin-bottom:5px}.quick span{color:var(--muted);font-size:.9rem}
+.list{display:grid}.list-row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.list-row:first-child{border-top:0}.list-row h3{margin:0;font-size:1rem}.list-row p{color:var(--muted);margin:3px 0 0;font-size:.92rem}
+.list-row .value{text-align:right;font-weight:800}.list-row .value span{display:block;color:var(--muted);font-size:.85rem;font-weight:500}
+.empty{color:var(--muted);padding:14px 0}
+.progress{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+.progress-step{display:grid;place-items:center;min-height:40px;background:var(--surface2);color:var(--muted);border:1px solid transparent;border-radius:10px;padding:0 10px;text-align:center;font-weight:700;font-size:.88rem;line-height:1}
+.progress-step.active{background:var(--navy);border-color:rgba(10,132,255,.35);color:#409cff}.progress-step.done{color:var(--green)}
+.step-actions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.profile-hero{display:flex;align-items:center;gap:16px;background:var(--surface2);border-radius:18px;padding:20px;margin:18px 0}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--surface3);display:grid;place-items:center;font-size:1.7rem;font-weight:800;overflow:hidden;flex:0 0 auto}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}.profile-hero h2{margin:0}.profile-hero p{color:var(--muted);margin:4px 0 0}
+.permission-list{display:grid;gap:0}.permission-list .list-row{grid-template-columns:1fr auto}
+@media(max-width:860px){.dashboard-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:1fr 1fr}.top-nav{display:none}}
+@media(max-width:640px){.quick-grid{grid-template-columns:1fr}.progress-step{font-size:.8rem;padding-inline:6px}.step-actions .btn{min-width:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#home">Skip to app</a>
+<div class="shell" id="top">
+  <header class="topbar">
+    <div class="brand"><img class="mark" src="/logo.svg?v=training-bars" alt="" width="42" height="42"><span>Gym-Day Adapter<small>Built for Hevy Labs</small></span></div>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="#home" data-route="home" class="active" aria-current="page">Home</a>
+      <a href="#workout" data-route="workout">Workout</a>
+      <a href="#profile" data-route="profile">Profile</a>
+    </nav>
+    <div class="pill" id="accountPill"><strong>Judge demo</strong> · No account needed</div>
+  </header>
+
+  <main>
+    <div class="screen" id="screen-home" data-screen="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">Your plan, adjusted for real life</div>
+        <h1 id="hero-title">Your Hevy routine, adapted for <em>today.</em></h1>
+        <p class="lede">Short on time, equipment taken, travelling, or running on low energy? Tell Gym-Day Adapter what today looks like and review a clear before-and-after plan before anything is saved.</p>
+        <div class="hero-actions">
+          <a class="btn btn-secondary" id="connectButton" href="/api/auth/login">Connect Hevy</a>
+          <a class="btn btn-primary" href="#workout" data-route-link="workout">Start adapting</a>
+        </div>
+        <p class="demo-note" id="modeNote"><strong>Demo mode:</strong> routines and results below are fictional until you connect Hevy. Connected mode reads your routines and creates a new adapted routine only after your approval. Your original routine stays untouched.</p>
+      </div>
+      <aside class="preview" aria-label="Example adaptation">
+        <div class="preview-head"><div><h2>Push Day</h2><p>60 min planned → 30 min today</p></div><span class="badge">Example</span></div>
+        <div class="mini-row"><span>Barbell Bench Press</span><span class="arrow" aria-hidden="true">→</span><b>Dumbbell Bench Press</b></div>
+        <div class="mini-row"><span>Cable Fly</span><span class="arrow" aria-hidden="true">→</span><b>Removed to fit time</b></div>
+        <div class="mini-row"><span>Lateral Raise · 4 sets</span><span class="arrow" aria-hidden="true">→</span><b>Lateral Raise · 2 sets</b></div>
+        <p>Every change comes with a reason. Nothing is hidden.</p>
+      </aside>
+    </section>
+
+
+    <section aria-labelledby="today-title">
+      <div class="panel-head"><div><div class="step">Today</div><h2 id="today-title">Ready when you are</h2></div><span class="badge" id="homeModeBadge">Demo data</span></div>
+      <div class="stats" id="homeStats"></div>
+      <div class="quick-grid" aria-label="Quick adaptation presets">
+        <button class="quick" type="button" data-preset="short"><b>30 minutes</b><span>Protect the main lifts, trim the rest.</span></button>
+        <button class="quick" type="button" data-preset="busy"><b>Busy gym</b><span>Cable station and machines unavailable.</span></button>
+        <button class="quick" type="button" data-preset="travel"><b>Travel</b><span>Dumbbells, bands and bodyweight only.</span></button>
+        <button class="quick" type="button" data-preset="low"><b>Low energy</b><span>Keep the priorities, reduce accessories.</span></button>
+      </div>
+      <div class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-head"><div><h3>Recent adaptations</h3><p>Saved on this device for quick reuse.</p></div><button class="btn btn-ghost" type="button" id="clearRecentButton">Clear</button></div>
+          <div class="list" id="recentAdaptations"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h3 id="historyTitle">Recent workouts</h3><p id="historyIntro">Connect Hevy to see your latest sessions here.</p></div></div>
+          <div class="list" id="recentWorkouts"></div>
+        </article>
+      </div>
+    </section>
+    </div>
+    <div class="screen hidden" id="screen-workout" data-screen="workout">
+    <div class="screen-head"><div class="step">Workout</div><h1>Adapt today’s session</h1><p>Choose a routine, describe today, then review every change before saving.</p></div>
+    <div class="progress" aria-label="Adaptation progress">
+      <div class="progress-step active" data-progress="1">1 · Routine</div>
+      <div class="progress-step" data-progress="2">2 · Today</div>
+      <div class="progress-step" data-progress="3">3 · Review</div>
+    </div>
+    <section class="section" id="demo" data-workout-step="1" aria-labelledby="routine-title">
+      <div class="section-head">
+        <div><div class="step" id="routineStep">Step 1 · Demo routine</div><h2 id="routine-title">Choose a routine</h2><p id="routineIntro">These are sample routines for judges. Connect Hevy to use your real routines.</p></div>
+      </div>
+      <div class="grid routines" id="routineGrid" role="group" aria-label="Demo routines"></div>
+          <div class="step-actions"><span id="selectedRoutineSummary"></span><button class="btn btn-primary" type="button" id="toContextButton">Continue to today →</button></div>
+    </section>
+
+    <section class="section hidden" id="contextSection" data-workout-step="2" aria-labelledby="context-title">
+      <div class="section-head">
+        <div><div class="step">Step 2 · Today</div><h2 id="context-title">What does today look like?</h2><p>Pick the constraints that matter. The adapter protects the main movements first.</p></div>
+      </div>
+      <form id="contextForm">
+        <div class="grid context-grid">
+          <fieldset class="field">
+            <legend>Time available</legend>
+            <p>Estimated duration, including transitions.</p>
+            <div class="choices" id="timeChoices"></div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>Energy</legend>
+            <p>Low energy trims accessories before main lifts.</p>
+            <div class="choices" id="energyChoices"></div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>Location</legend>
+            <p>Home and travel limit equipment automatically.</p>
+            <div class="choices" id="locationChoices"></div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>Equipment unavailable</legend>
+            <p>Select anything taken, missing or not working.</p>
+            <div class="choices" id="equipmentChoices"></div>
+          </fieldset>
+        </div>
+        <div class="summary-bar" aria-live="polite">
+          <button class="btn btn-secondary" type="button" id="backToRoutineButton">← Routine</button><span id="contextSummary"></span>
+          <button class="btn btn-primary" type="submit">Adapt my workout →</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="section hidden" id="resultSection" data-workout-step="3" aria-labelledby="result-title" tabindex="-1">
+      <div class="section-head">
+        <div><div class="step">Step 3 · Review</div><h2 id="result-title">Your adapted workout</h2><p id="resultIntro">Review every change and swap any suggestion manually. Demo mode does not write to Hevy.</p></div>
+        <div><button class="btn btn-ghost" type="button" id="backToContextButton">← Adjust today</button> <button class="btn btn-ghost" type="button" id="resetButton">Start over</button></div>
+      </div>
+      <div class="stats" id="stats" aria-label="Adaptation summary"></div>
+      <div class="diff-list" id="diffList"></div>
+
+      <div class="save-box">
+        <div>
+          <label for="routineName">New routine name</label>
+          <input id="routineName" type="text" autocomplete="off">
+          <p id="saveIntro">Connected mode creates this as a <strong>new</strong> Hevy routine after confirmation. The original is never edited.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="saveButton">Save adapted routine</button>
+      </div>
+      <div class="success hidden" id="successBox" role="status" tabindex="-1">
+        <h3 id="successTitle">✓ Demo save complete</h3>
+        <p id="successText"></p>
+      </div>
+      <div class="alert error hidden" id="saveErrorBox" role="alert" tabindex="-1"></div>
+    </section>
+
+    </div>
+    <div class="screen hidden" id="screen-profile" data-screen="profile">
+    <div class="screen-head"><div class="step">Profile</div><h1>Account & connection</h1><p>Your Hevy connection, data mode and privacy controls.</p></div>
+    <div class="profile-hero" id="profileHero">
+      <div class="profile-avatar" id="profileAvatar"><img src="/logo-192.png?v=training-bars" alt=""></div>
+      <div><h2 id="profileName">Judge demo</h2><p id="profileSubtitle">No Hevy account connected. Demo routines are fictional.</p></div>
+    </div>
+    <div class="stats" id="profileStats"></div>
+    <section class="section" id="connect" aria-labelledby="connect-title">
+      <div class="section-head"><div><div class="step">Hevy connection</div><h2 id="connect-title">Use your real routines</h2><p>Connect securely through Hevy. Gym-Day Adapter requests only read-workout, modify-routine, read-exercise and read-profile.</p></div></div>
+      <div class="alert hidden" id="authAlert" role="status"></div>
+      <div class="connect-box">
+        <div id="connectionStatus"><h3>Checking connection…</h3><p>Demo mode remains available for judges without an account.</p></div>
+        <div id="connectionActions"><a class="btn btn-primary" href="/api/auth/login">Connect Hevy</a></div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Data mode">
+        <button type="button" id="demoModeButton" aria-pressed="true">Demo data</button>
+        <button type="button" id="realModeButton" aria-pressed="false" disabled>My Hevy routines</button>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="privacy-title">
+      <div class="section-head"><div><div class="step">Privacy</div><h2 id="privacy-title">What Gym-Day Adapter accesses</h2><p>Only the permissions needed to adapt a routine. Tokens stay server-side in an encrypted, HttpOnly session cookie.</p></div></div>
+      <article class="panel permission-list">
+        <div class="list-row"><div><h3>Workouts</h3><p>Recent history helps rank exercise priorities.</p></div><span class="badge">read-workout</span></div>
+        <div class="list-row"><div><h3>Routines</h3><p>Read your routines and create a new adapted copy after confirmation.</p></div><span class="badge">modify-routine</span></div>
+        <div class="list-row"><div><h3>Exercises</h3><p>Find sensible replacements for the same primary muscle.</p></div><span class="badge">read-exercise</span></div>
+        <div class="list-row"><div><h3>Profile</h3><p>Show the connected account and preferences.</p></div><span class="badge">read-profile</span></div>
+      </article>
+    </section>
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="section-head"><div><div class="step">Transparent by design</div><h2 id="how-title">How the adapter decides</h2><p>No black box and no silent edits.</p></div></div>
+      <div class="grid routines">
+        <article class="card"><h3>1. Protect the priorities</h3><p>Compounds, unique muscle coverage, routine order and recent history rank above accessories and finishers.</p></article>
+        <article class="card"><h3>2. Replace before removing</h3><p>Unavailable equipment is swapped for the same primary muscle when a sensible option exists.</p></article>
+        <article class="card"><h3>3. Explain every change</h3><p>Kept, replaced, reduced or removed — each decision shows its reason before you approve.</p></article>
+      </div>
+    </section>
+    </div>
+  </main>
+  <dialog id="confirmDialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Create this routine in Hevy?</h2>
+    <p id="confirmText"></p>
+    <p>This creates a new routine. Your original routine will not be edited or deleted.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-secondary" type="button" id="cancelSaveButton">Cancel</button>
+      <button class="btn btn-primary" type="button" id="confirmSaveButton">Create new routine</button>
+    </div>
+  </dialog>
+  <footer>Independent Hevy Labs prototype. Not an official Hevy product. Demo data is fictional. · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
+</div>
+
+<nav class="bottom-nav" aria-label="Primary">
+  <a href="#home" data-route="home" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#workout" data-route="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Workout</a>
+  <a href="#profile" data-route="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>Profile</a>
+</nav>
+<script src="/adapter-core.js"></script>
+<script>
+const Core=window.GymDayAdapterCore;
+const EQUIPMENT = {
+  barbell:'Barbell', dumbbell:'Dumbbells', cable:'Cable station', machine:'Machines',
+  bench:'Bench', bodyweight:'Bodyweight', band:'Bands', pullup:'Pull-up bar'
+};
+const ROUTINES = [
+  {
+    id:'push', name:'Push Day', focus:'Chest · shoulders · triceps', minutes:62,
+    exercises:[
+      ex('Barbell Bench Press','Chest','barbell',4,'6–8',14,100,[alt('Dumbbell Bench Press','dumbbell'),alt('Push-Up','bodyweight'),alt('Machine Chest Press','machine')]),
+      ex('Incline Dumbbell Press','Upper chest','dumbbell',3,'8–10',10,88,[alt('Incline Push-Up','bodyweight'),alt('Incline Machine Press','machine')]),
+      ex('Cable Fly','Chest','cable',3,'12–15',8,62,[alt('Dumbbell Fly','dumbbell'),alt('Band Fly','band'),alt('Push-Up','bodyweight')]),
+      ex('Seated Shoulder Press','Shoulders','dumbbell',3,'8–10',10,84,[alt('Pike Push-Up','bodyweight'),alt('Machine Shoulder Press','machine')]),
+      ex('Cable Lateral Raise','Side delts','cable',4,'12–15',8,58,[alt('Dumbbell Lateral Raise','dumbbell'),alt('Band Lateral Raise','band')]),
+      ex('Rope Pushdown','Triceps','cable',3,'10–12',7,55,[alt('Overhead Dumbbell Extension','dumbbell'),alt('Bench Dip','bodyweight'),alt('Band Pushdown','band')]),
+      ex('Overhead Cable Extension','Triceps','cable',2,'12–15',5,38,[alt('Overhead Dumbbell Extension','dumbbell'),alt('Band Overhead Extension','band')])
+    ]
+  },
+  {
+    id:'pull', name:'Pull Day', focus:'Back · rear delts · biceps', minutes:58,
+    exercises:[
+      ex('Deadlift','Posterior chain','barbell',3,'5',15,100,[alt('Dumbbell Romanian Deadlift','dumbbell'),alt('Hip Hinge with Band','band')]),
+      ex('Pull-Up','Lats','pullup',4,'6–10',11,94,[alt('Lat Pulldown','cable'),alt('Dumbbell Row','dumbbell'),alt('Band Pulldown','band')]),
+      ex('Barbell Row','Upper back','barbell',3,'8–10',10,86,[alt('Chest-Supported Dumbbell Row','dumbbell'),alt('Seated Cable Row','cable'),alt('Band Row','band')]),
+      ex('Seated Cable Row','Mid back','cable',3,'10–12',8,64,[alt('One-Arm Dumbbell Row','dumbbell'),alt('Band Row','band')]),
+      ex('Cable Face Pull','Rear delts','cable',3,'12–15',7,56,[alt('Dumbbell Rear-Delt Raise','dumbbell'),alt('Band Face Pull','band')]),
+      ex('Barbell Curl','Biceps','barbell',3,'8–10',7,52,[alt('Dumbbell Curl','dumbbell'),alt('Band Curl','band')])
+    ]
+  },
+  {
+    id:'legs', name:'Leg Day', focus:'Quads · hamstrings · calves', minutes:66,
+    exercises:[
+      ex('Barbell Squat','Quads','barbell',4,'5–8',15,100,[alt('Goblet Squat','dumbbell'),alt('Bodyweight Squat','bodyweight'),alt('Leg Press','machine')]),
+      ex('Romanian Deadlift','Hamstrings','barbell',3,'8–10',11,90,[alt('Dumbbell Romanian Deadlift','dumbbell'),alt('Sliding Leg Curl','bodyweight'),alt('Band Good Morning','band')]),
+      ex('Leg Press','Quads','machine',3,'10–12',10,72,[alt('Dumbbell Split Squat','dumbbell'),alt('Reverse Lunge','bodyweight')]),
+      ex('Walking Lunge','Glutes','dumbbell',2,'10 each',8,60,[alt('Reverse Lunge','bodyweight'),alt('Band Split Squat','band')]),
+      ex('Seated Leg Curl','Hamstrings','machine',3,'10–12',8,58,[alt('Sliding Leg Curl','bodyweight'),alt('Band Leg Curl','band')]),
+      ex('Standing Calf Raise','Calves','machine',4,'10–15',7,45,[alt('Dumbbell Calf Raise','dumbbell'),alt('Single-Leg Calf Raise','bodyweight')]),
+      ex('Cable Crunch','Core','cable',2,'12–15',5,34,[alt('Dead Bug','bodyweight'),alt('Band Crunch','band')])
+    ]
+  }
+];
+function ex(name,muscle,equipment,sets,reps,minutes,priority,alternatives){return{name,muscle,equipment,sets,reps,minutes,priority,alternatives}}
+function alt(name,equipment){return{name,equipment}}
+
+const state={mode:'demo',connected:false,configured:false,user:null,realRoutines:[],routineId:'push',time:30,energy:'normal',location:'gym',unavailable:new Set(['cable']),result:[],saving:false,screen:'home',workoutStep:1,recentWorkoutList:[],templatesCount:0,profile:null};
+const activeRoutines=()=>state.mode==='connected'?state.realRoutines:ROUTINES;
+const $=id=>document.getElementById(id);
+const routine=()=>activeRoutines().find(r=>String(r.id)===String(state.routineId))||activeRoutines()[0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderRoutines(){
+  $('routineGrid').innerHTML=(activeRoutines().length?activeRoutines():[]).map(r=>`
+    <button class="card" type="button" data-routine="${r.id}" aria-pressed="${r.id===state.routineId}">
+      <h3>${esc(r.name)}</h3><p>${esc(r.focus)}</p>
+      <div class="ex-list">${r.exercises.slice(0,4).map(e=>esc(e.name)).join(', ')}${r.exercises.length>4?', …':''}</div>
+      <div class="meta"><span class="tag">${r.exercises.length} exercises</span><span class="tag">≈ ${r.minutes} min</span><span class="tag">${state.mode==='connected'?'Your Hevy routine':'Demo data'}</span></div>
+      <span class="start">${r.id===state.routineId?'Selected routine':'Select routine'}</span>
+    </button>`).join('');
+  if(!activeRoutines().length) $('routineGrid').innerHTML='<article class="card"><h3>No routines found</h3><p>Create a routine in Hevy first, or switch back to demo data.</p></article>';
+  $('selectedRoutineSummary').innerHTML=routine()?`<strong>${esc(routine().name)}</strong> · ${routine().exercises.length} exercises · ≈ ${routine().minutes} min`:'';
+  document.querySelectorAll('[data-routine]').forEach(btn=>btn.addEventListener('click',()=>{
+    state.routineId=btn.dataset.routine; renderRoutines(); updateSummary(); hideResult();
+  }));
+}
+function choice(name,value,label,checked,type='radio',extra=''){
+  return `<label class="choice ${extra}"><input type="${type}" name="${name}" value="${value}" ${checked?'checked':''}><span>${label}</span></label>`;
+}
+function renderChoices(){
+  $('timeChoices').innerHTML=[20,30,45,60,90].map(v=>choice('time',v,v===90?'90+ min':v+' min',state.time===v)).join('');
+  $('energyChoices').innerHTML=[['low','Low'],['normal','Normal'],['high','High']].map(([v,l])=>choice('energy',v,l,state.energy===v)).join('');
+  $('locationChoices').innerHTML=[['gym','My gym'],['other','Other gym'],['home','Home'],['travel','Travel']].map(([v,l])=>choice('location',v,l,state.location===v)).join('');
+  $('equipmentChoices').innerHTML=Object.entries(EQUIPMENT).filter(([k])=>k!=='bodyweight').map(([k,l])=>choice('equipment',k,k==='cable'?'Cable':k==='pullup'?'Pull-up':l,state.unavailable.has(k),'checkbox','danger')).join('');
+  document.querySelectorAll('#contextForm input').forEach(input=>input.addEventListener('change',readContext));
+}
+function readContext(){
+  state.time=Number(document.querySelector('input[name="time"]:checked')?.value||30);
+  state.energy=document.querySelector('input[name="energy"]:checked')?.value||'normal';
+  state.location=document.querySelector('input[name="location"]:checked')?.value||'gym';
+  state.unavailable=new Set([...document.querySelectorAll('input[name="equipment"]:checked')].map(i=>i.value));
+  updateSummary();
+}
+function updateSummary(){
+  const energy={low:'Low',normal:'Normal',high:'High'}[state.energy]||state.energy;
+  const location={gym:'My gym',other:'Other gym',home:'Home',travel:'Travel'}[state.location]||state.location;
+  const unavailable=[...state.unavailable].map(k=>k==='cable'?'Cable':EQUIPMENT[k]||k);
+  $('contextSummary').innerHTML=`<strong>${esc(routine()?.name||'Routine')}</strong> · ${state.time} min · ${energy} · ${location}${unavailable.length?` · No ${unavailable.map(esc).join(', ')}`:''}`;
+}
+function isAvailable(equipment){
+  return Core.equipmentAvailable(equipment,{location:state.location,unavailable:[...state.unavailable]});
+}
+function adapt(){
+  readContext();
+  const adapted=Core.adaptRoutine(routine(),{
+    time:state.time,energy:state.energy,location:state.location,unavailable:[...state.unavailable]
+  });
+  state.result=adapted.items;
+  state.overTime=adapted.overTime;
+  renderResult();
+}
+function resultMinutes(){
+  return Math.round(state.result.filter(i=>i.status!=='remove').reduce((sum,i)=>sum+i.minutes*(i.currentSets/i.sets),0));
+}
+function renderResult(){
+  const counts={keep:0,replace:0,reduce:0,remove:0};
+  state.result.forEach(i=>counts[i.status]++);
+  $('resultIntro').textContent=state.overTime?'This is the closest safe plan; protected work could not fit the selected time without removing your main movements.':'Review every change and swap any suggestion manually. Nothing is saved until you confirm.';
+  $('stats').innerHTML=`
+    <div class="stat"><b>${routine().minutes} → ${resultMinutes()} min</b><span>duration</span></div>
+    <div class="stat"><b>${counts.keep+counts.reduce}</b><span>kept${counts.reduce?` (${counts.reduce} reduced)`:''}</span></div>
+    <div class="stat"><b>${counts.replace}</b><span>replaced</span></div>
+    <div class="stat"><b>${counts.remove}</b><span>removed</span></div>`;
+  $('diffList').innerHTML=state.result.map((item,i)=>{
+    const options=[{id:item.templateId||null,name:item.name,equipment:item.equipment},...(item.rankedAlternatives||item.alternatives)]
+      .filter((o,pos,arr)=>arr.findIndex(x=>x.name===o.name)===pos)
+      .filter(o=>isAvailable(o.equipment));
+    const changed=item.currentName!==item.name;
+    return `<article class="diff">
+      <span class="status ${item.status}">${item.status==='keep'?'Kept':item.status==='replace'?'Replaced':item.status==='reduce'?'Reduced':'Removed'}</span>
+      <div>
+        ${changed?`<div class="before">${esc(item.name)}</div>`:''}
+        <h3>${item.status==='remove'?esc(item.name):esc(item.currentName)}</h3>
+        <p class="reason">${esc(item.reason)}</p>
+      </div>
+      <div class="sets">${item.status==='remove'?'—':`${item.currentSets} × ${esc(item.reps)}`}<br><span>${esc(item.muscle)}<br>priority ${item.score||'—'}${item.protected?'<br>protected':''}</span></div>
+      ${item.status!=='remove'&&options.length>1?`<div class="swap"><label for="swap-${i}">Swap manually</label><select id="swap-${i}" data-swap="${i}">${options.map(o=>`<option value="${esc(o.name)}" data-id="${esc(o.id||'')}" data-equipment="${o.equipment}" ${o.name===item.currentName?'selected':''}>${esc(o.name)} · ${esc(EQUIPMENT[o.equipment])}</option>`).join('')}</select></div>`:''}
+    </article>`;
+  }).join('');
+  document.querySelectorAll('[data-swap]').forEach(select=>select.addEventListener('change',()=>{
+    const item=state.result[Number(select.dataset.swap)];
+    const option=select.selectedOptions[0];
+    item.currentName=select.value;item.currentEquipment=option.dataset.equipment;item.currentTemplateId=option.dataset.id||null;item.manual=true;
+    item.status=item.currentName===item.name?(item.currentSets<item.sets?'reduce':'keep'):'replace';
+    item.reason=item.currentName===item.name?'Restored manually by you.':'Changed manually by you; same primary muscle.';
+    $('successBox').classList.add('hidden');renderResult();
+  }));
+  const loc={gym:'',other:' · Other gym',home:' · Home',travel:' · Travel'}[state.location];
+  $('routineName').value=`${routine().name} — Today ${state.time} min${loc}`;
+  $('resultSection').classList.remove('hidden');
+  $('successBox').classList.add('hidden');$('saveErrorBox').classList.add('hidden');
+}
+function hideResult(){$('resultSection').classList.add('hidden')}
+$('contextForm').addEventListener('submit',e=>{
+  e.preventDefault();adapt();setWorkoutStep(3);
+  $('resultSection').focus({preventScroll:true});window.scrollTo({top:0,behavior:'smooth'});
+});
+function adaptedPayload(){
+  return state.result.filter(i=>i.status!=='remove').map(item=>{
+    const sourceSets=item.payloadSets?.length?item.payloadSets:Array.from({length:item.sets},()=>({type:'normal',weight_kg:null,reps:null,distance_meters:null,duration_seconds:null,custom_metric:null}));
+    const sets=sourceSets.slice(0,item.currentSets).map(set=>({
+      ...set,
+      weight_kg:item.currentTemplateId!==item.templateId?null:set.weight_kg
+    }));
+    while(sets.length<item.currentSets) sets.push({...sets[sets.length-1]});
+    return {
+      exercise_template_id:item.currentTemplateId,
+      superset_id:item.supersetId??null,
+      rest_seconds:item.restSeconds??null,
+      notes:item.notes||null,
+      sets
+    };
+  });
+}
+function showSuccess(title,text,recordName=null){$('saveErrorBox').classList.add('hidden');
+  if(recordName) recordAdaptation(recordName);
+  $('successTitle').textContent=title;
+  $('successText').textContent=text;
+  $('successBox').classList.remove('hidden');$('successBox').focus();
+}
+$('saveButton').addEventListener('click',()=>{
+  const active=state.result.filter(i=>i.status!=='remove');
+  const name=$('routineName').value.trim()||`${routine().name} — Adapted`;
+  if(state.mode!=='connected'){
+    showSuccess('✓ Demo save complete',`“${name}” would be created as a new Hevy routine with ${active.length} exercises and an estimated ${resultMinutes()} minutes. In this judge demo, nothing was sent to Hevy and the original ${routine().name} remains untouched.`,name);
+    return;
+  }
+  $('confirmText').textContent=`Create “${name}” with ${active.length} exercises and an estimated ${resultMinutes()} minutes?`;
+  $('confirmDialog').showModal();
+});
+$('cancelSaveButton').addEventListener('click',()=>$('confirmDialog').close());
+$('confirmSaveButton').addEventListener('click',async()=>{
+  if(state.saving) return;
+  const name=$('routineName').value.trim()||`${routine().name} — Adapted`;
+  state.saving=true;$('confirmSaveButton').disabled=true;$('confirmSaveButton').textContent='Creating…';
+  try{
+    const response=await fetch('/api/hevy/create-routine',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-gym-day-adapter':'1'},
+      body:JSON.stringify({confirmed:true,title:name,folder_id:routine().folderId??null,exercises:adaptedPayload()})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok){const e=new Error(data.error||'Could not create the routine in Hevy.');e.code=data.code;throw e;}
+    $('confirmDialog').close();
+    showSuccess('✓ Routine created in Hevy',`“${data.title||name}” is now in Hevy. Open the Hevy app, go to Workout, and start the new routine when you are ready. Your original ${routine().name} remains untouched.`,name);
+  }catch(error){
+    $('confirmDialog').close();
+    const box=$('saveErrorBox');
+    box.textContent=error.message||'Could not create the routine in Hevy.';
+    box.classList.remove('hidden');box.focus();
+  }finally{
+    state.saving=false;$('confirmSaveButton').disabled=false;$('confirmSaveButton').textContent='Create new routine';
+  }
+});
+$('resetButton').addEventListener('click',()=>{hideResult();setWorkoutStep(1);window.scrollTo({top:0,behavior:'smooth'});});
+
+function showAuthAlert(message,type=''){
+  const alert=$('authAlert');
+  alert.textContent=message;
+  alert.className=`alert ${type}`.trim();
+}
+function setMode(mode){
+  if(mode==='connected'&&!state.connected) return;
+  state.mode=mode;
+  state.routineId=activeRoutines()[0]?.id||'push';
+  $('demoModeButton').setAttribute('aria-pressed',String(mode==='demo'));
+  $('realModeButton').setAttribute('aria-pressed',String(mode==='connected'));
+  $('routineStep').textContent=mode==='connected'?'Step 1 · Your Hevy routine':'Step 1 · Demo routine';
+  $('routineIntro').textContent=mode==='connected'?'Loaded securely from your Hevy account. Recent workout history helps rank priorities.':'These are sample routines for judges. Connect Hevy to use your real routines.';
+  $('resultIntro').textContent=mode==='connected'?'Review every change and swap any suggestion manually. Nothing is saved until you confirm.':'Review every change and swap any suggestion manually. Demo mode does not write to Hevy.';
+  $('modeNote').innerHTML=mode==='connected'
+    ?'<strong>Connected mode:</strong> your real Hevy routines are loaded. Saving creates a new routine only after confirmation; the original stays untouched.'
+    :'<strong>Demo mode:</strong> routines and results below are fictional until you connect Hevy. Connected mode reads your routines and creates a new adapted routine only after your approval. Your original routine stays untouched.';
+  hideResult();setWorkoutStep(1);renderRoutines();updateSummary();renderDashboard();renderProfile();
+}
+async function loadRealData(){
+  $('connectionStatus').innerHTML='<h3>Loading your Hevy routines…</h3><p>Reading routines, exercise templates and recent workout history.</p>';
+  const response=await fetch('/api/hevy/data',{headers:{'x-gym-day-adapter':'1'}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error||'Could not load your Hevy data.');
+  state.realRoutines=data.routines||[];state.recentWorkoutList=data.recentWorkoutList||[];state.templatesCount=data.templatesCount||0;state.profile=data.profile||null;
+  $('realModeButton').disabled=false;
+  const username=state.user?.username||data.profile?.name||data.profile?.username||'Hevy athlete';
+  $('connectionStatus').innerHTML=`<div class="account">${state.user?.profilePic?`<img src="${esc(state.user.profilePic)}" alt="">`:''}<div><h3>Connected as ${esc(username)}</h3><p>${state.realRoutines.length} routine${state.realRoutines.length===1?'':'s'} loaded · ${data.recentWorkouts||0} recent workout${data.recentWorkouts===1?'':'s'} considered${data.truncated?' · large library partially loaded':''}.</p></div></div>`;
+  $('accountPill').innerHTML=`<strong>Connected</strong> · ${esc(username)}`;
+  setMode('connected');renderDashboard();renderProfile();
+}
+async function initConnection(){
+  const auth=new URLSearchParams(location.search).get('auth');
+  const messages={
+    'setup-required':['Hevy connection is not configured on the server yet. Add HEVY_CLIENT_ID and HEVY_CLIENT_SECRET in Vercel, then redeploy. Demo mode still works.','error'],
+    denied:['Hevy connection was declined. You can try again or continue with demo data.','error'],
+    'invalid-state':['That Hevy connection link expired or could not be verified. Please connect again.','error'],
+    failed:['Hevy connection failed. Please try again.','error'],
+    connected:['Hevy connected successfully. Loading your routines…','success']
+  };
+  if(messages[auth]) showAuthAlert(messages[auth][0],messages[auth][1]);
+  try{
+    const response=await fetch('/api/session');
+    const data=await response.json();
+    state.configured=Boolean(data.configured);
+    state.connected=Boolean(data.connected);
+    state.user=data.user||null;renderDashboard();renderProfile();
+    if(!state.configured){
+      $('connectionStatus').innerHTML='<h3>Server setup required</h3><p>Add HEVY_CLIENT_ID and HEVY_CLIENT_SECRET to the Vercel project environment variables, then redeploy. No credentials belong in code or chat.</p>';
+      $('connectionActions').innerHTML='<button class="btn btn-secondary" type="button" disabled>Connect Hevy unavailable</button>';
+      $('connectButton').textContent='Try demo — setup required';
+      $('connectButton').href='#workout';
+      if(!messages[auth]) showAuthAlert(`Missing server environment variable${data.missingEnv?.length===1?'':'s'}: ${(data.missingEnv||[]).join(', ')}. Demo mode remains available.`,'error');
+      return;
+    }
+    if(state.connected){
+      $('connectionActions').innerHTML='<button class="btn btn-secondary" type="button" id="logoutButton">Disconnect</button>';
+      $('connectButton').textContent='Use my Hevy routines';
+      $('connectButton').href='#workout';
+      document.querySelector('#logoutButton').addEventListener('click',async()=>{
+        await fetch('/api/auth/logout',{method:'POST',headers:{'x-gym-day-adapter':'1'}});
+        location.href='/?auth=disconnected#connect';
+      });
+      await loadRealData();
+    }else{
+      $('connectionStatus').innerHTML='<h3>Connect your Hevy account</h3><p>Your original routines are never edited. A new adapted routine is created only after you review and confirm.</p>';
+      $('connectionActions').innerHTML='<a class="btn btn-primary" href="/api/auth/login">Connect Hevy</a>';
+    }
+  }catch(error){
+    $('connectionStatus').innerHTML='<h3>Connection unavailable</h3><p>Demo mode still works. Please try connecting again in a moment.</p>';
+    showAuthAlert(error.message||'Could not check the Hevy connection.','error');
+  }
+}
+
+function setScreen(screen){
+  if(!['home','workout','profile'].includes(screen)) screen='home';
+  state.screen=screen;
+  document.querySelectorAll('[data-screen]').forEach(el=>el.classList.toggle('hidden',el.dataset.screen!==screen));
+  document.querySelectorAll('[data-route]').forEach(link=>{
+    const active=link.dataset.route===screen;
+    link.classList.toggle('active',active);
+    if(active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+  });
+  document.title=`${screen[0].toUpperCase()+screen.slice(1)} · Gym-Day Adapter`;
+}
+function routeFromHash(){
+  const hash=location.hash.replace('#','');
+  const map={home:'home',top:'home',workout:'workout',demo:'workout',profile:'profile',connect:'profile',how:'profile'};
+  setScreen(map[hash]||'home');
+  window.scrollTo({top:0});
+}
+function setWorkoutStep(step){
+  state.workoutStep=step;
+  document.querySelectorAll('[data-workout-step]').forEach(el=>{
+    const active=Number(el.dataset.workoutStep)===step;
+    el.classList.toggle('hidden',!active);
+  });
+  document.querySelectorAll('[data-progress]').forEach(el=>{
+    const value=Number(el.dataset.progress);
+    el.classList.toggle('active',value===step);
+    el.classList.toggle('done',value<step);
+  });
+}
+function recentAdaptations(){
+  try{return JSON.parse(localStorage.getItem('gda_recent_adaptations')||'[]')}catch{return[]}
+}
+function recordAdaptation(name){
+  const item={
+    id:Date.now(),name,routineId:state.routineId,routineName:routine()?.name||'Routine',mode:state.mode,
+    time:state.time,energy:state.energy,location:state.location,unavailable:[...state.unavailable],
+    minutes:resultMinutes(),exercises:state.result.filter(i=>i.status!=='remove').length,createdAt:new Date().toISOString()
+  };
+  const items=[item,...recentAdaptations()].slice(0,8);
+  localStorage.setItem('gda_recent_adaptations',JSON.stringify(items));
+  renderDashboard();
+}
+function formatDate(value){
+  if(!value) return '';
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?'':date.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+}
+function renderDashboard(){
+  const routines=activeRoutines();
+  const recent=recentAdaptations();
+  $('homeModeBadge').textContent=state.mode==='connected'?'Your Hevy data':'Demo data';
+  $('homeStats').innerHTML=`
+    <div class="stat"><b>${routines.length}</b><span>${state.mode==='connected'?'Hevy routines':'demo routines'}</span></div>
+    <div class="stat"><b>${state.mode==='connected'?state.recentWorkoutList.length:'—'}</b><span>recent workouts loaded</span></div>
+    <div class="stat"><b>${recent.length}</b><span>adaptations on this device</span></div>
+    <div class="stat"><b>${routine()?esc(routine().name):'—'}</b><span>selected routine</span></div>`;
+  $('recentAdaptations').innerHTML=recent.length?recent.map(item=>`
+    <div class="list-row"><div><h3>${esc(item.name)}</h3><p>${esc(item.routineName)} · ${item.time} min · ${item.energy} energy · ${formatDate(item.createdAt)}</p></div>
+    <div class="value">${item.minutes} min<span>${item.exercises} exercises</span><button class="btn btn-ghost" type="button" data-reuse="${item.id}">Reuse</button></div></div>`).join('')
+    :'<div class="empty">No adaptations yet. Start with a quick preset or choose a routine in Workout.</div>';
+  document.querySelectorAll('[data-reuse]').forEach(btn=>btn.addEventListener('click',()=>{
+    const item=recentAdaptations().find(x=>String(x.id)===btn.dataset.reuse); if(!item) return;
+    if(item.mode==='connected'&&state.connected) setMode('connected');
+    if(activeRoutines().some(r=>String(r.id)===String(item.routineId))) state.routineId=item.routineId;
+    state.time=item.time;state.energy=item.energy;state.location=item.location;state.unavailable=new Set(item.unavailable||[]);
+    renderRoutines();renderChoices();updateSummary();location.hash='workout';setScreen('workout');setWorkoutStep(2);
+  }));
+  if(state.mode==='connected'){
+    $('historyTitle').textContent='Recent workouts';
+    $('historyIntro').textContent='Latest sessions from Hevy, used only to rank priorities.';
+    $('recentWorkouts').innerHTML=state.recentWorkoutList.length?state.recentWorkoutList.slice(0,5).map(w=>`
+      <div class="list-row"><div><h3>${esc(w.title)}</h3><p>${formatDate(w.startTime)}${w.exercises?.length?` · ${esc(w.exercises.join(', '))}`:''}</p></div>
+      <div class="value">${w.durationMinutes?`${w.durationMinutes} min`:'—'}<span>${w.exerciseCount} exercises · ${w.setCount} sets${w.volumeKg?` · ${w.volumeKg.toLocaleString()} kg`:''}</span></div></div>`).join('')
+      :'<div class="empty">No recent workouts returned by Hevy yet.</div>';
+  }else{
+    $('historyTitle').textContent='Recent workouts';
+    $('historyIntro').textContent='Demo preview. Connect Hevy to replace this with your latest sessions.';
+    $('recentWorkouts').innerHTML=`
+      <div class="list-row"><div><h3>Cardio</h3><p>Demo · Treadmill</p></div><div class="value">63 min<span>5 km · 114 bpm avg</span></div></div>
+      <div class="list-row"><div><h3>Push Day</h3><p>Demo · Bench, incline press, lateral raise</p></div><div class="value">58 min<span>7 exercises · 22 sets</span></div></div>
+      <div class="list-row"><div><h3>Leg Day</h3><p>Demo · Squat, Romanian deadlift, calf raise</p></div><div class="value">66 min<span>7 exercises · 22 sets</span></div></div>`;
+  }
+}
+function renderProfile(){
+  const username=state.user?.username||state.profile?.name||state.profile?.username||null;
+  $('profileName').textContent=state.connected?(username||'Hevy athlete'):'Judge demo';
+  $('profileSubtitle').textContent=state.connected
+    ?`Connected to Hevy · ${state.mode==='connected'?'using your real routines':'currently viewing demo data'}.`
+    :(state.configured?'No Hevy account connected. Demo routines are fictional.':'Server setup required before Hevy can connect. Demo routines are fictional.');
+  $('profileAvatar').innerHTML=state.user?.profilePic?`<img src="${esc(state.user.profilePic)}" alt="">`:state.connected?esc((username||'G')[0].toUpperCase()):'<img src="/logo-192.png?v=training-bars" alt="">';
+  $('profileStats').innerHTML=`
+    <div class="stat"><b>${state.connected?'Connected':'Demo'}</b><span>account status</span></div>
+    <div class="stat"><b>${state.realRoutines.length}</b><span>Hevy routines loaded</span></div>
+    <div class="stat"><b>${state.recentWorkoutList.length}</b><span>recent workouts loaded</span></div>
+    <div class="stat"><b>${state.templatesCount||'—'}</b><span>exercise templates available</span></div>`;
+}
+function applyPreset(name){
+  const presets={
+    short:{time:30,energy:'normal',location:'gym',unavailable:[]},
+    busy:{time:45,energy:'normal',location:'other',unavailable:['cable','machine']},
+    travel:{time:30,energy:'normal',location:'travel',unavailable:[]},
+    low:{time:45,energy:'low',location:'gym',unavailable:[]}
+  };
+  Object.assign(state,presets[name]||presets.short);
+  state.unavailable=new Set(state.unavailable);
+  renderChoices();updateSummary();location.hash='workout';setScreen('workout');setWorkoutStep(2);window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>applyPreset(btn.dataset.preset)));
+$('clearRecentButton').addEventListener('click',()=>{localStorage.removeItem('gda_recent_adaptations');renderDashboard();});
+$('toContextButton').addEventListener('click',()=>{setWorkoutStep(2);window.scrollTo({top:0,behavior:'smooth'});});
+$('backToRoutineButton').addEventListener('click',()=>setWorkoutStep(1));
+$('backToContextButton').addEventListener('click',()=>setWorkoutStep(2));
+window.addEventListener('hashchange',routeFromHash);
+
+$('demoModeButton').addEventListener('click',()=>setMode('demo'));
+$('realModeButton').addEventListener('click',()=>setMode('connected'));
+
+renderRoutines();renderChoices();updateSummary();renderDashboard();renderProfile();routeFromHash();initConnection();
+</script>
+</body>
+</html>
